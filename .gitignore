@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (keep folder structure only)
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Models / checkpoints
+models/**
+!models/.gitkeep
+*.h5
+*.keras
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Experiment tracking
+runs/
+logs/
+wandb/
+mlruns/
+lightning_logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
