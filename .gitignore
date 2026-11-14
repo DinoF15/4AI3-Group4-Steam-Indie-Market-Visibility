@@ -10,10 +10,18 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data (keep folder structure only)
+# Data (track selected source archives and notebook exports)
 data/**
 !data/**/
 !data/**/.gitkeep
+!data/README.md
+!data/SOURCE_LICENSE.txt
+!data/raw/steam_2025_5k-dataset-games_20250831.json.gz
+!data/raw/steam_2025_5k-dataset-reviews_20250901.json.gz
+!data/raw/source_manifest.json
+!data/processed/steam_games_combined.csv
+!data/processed/steam_games_pricing_clean.csv
+!data/processed/processing_manifest.json
 
 # Models / checkpoints
 models/**
