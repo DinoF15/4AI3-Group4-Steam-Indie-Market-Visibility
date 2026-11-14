@@ -35,3 +35,7 @@ The notebook's USD filter is currency selection, not exchange-rate conversion. E
 ## external/
 
 Reserved for additional third-party sources. Currently empty.
+
+## Reduced-model inputs
+
+The next retrieval step reads descriptions from the raw game JSON and joins by AppID. The reception step uses genre/category indicators from the combined CSV, for released games with at least 10 reviews. At an 80% positive threshold, the current eligible cohort contains 988 Strong and 789 Other games. These are proposed labels, not trained model results. Do not filter all reception/retrieval records through the USD pricing subset. Existing exports and preparation rules are preserved.

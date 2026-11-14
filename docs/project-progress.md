@@ -1,82 +1,56 @@
-# GameAudit: working project outline
+# GameAudit: simplified project plan
 
-This document connects the scenario to work already supplied and the pieces still needed. It is a working report outline, not a completed solution. Source of product direction: `newcontext/scenario.md`. Current scope: Steam Dataset 2025 and SteamDB, reception classification, comparable games, GenAI code optimization, report and slides.
+This is the current scope. It replaces the broader ideas in `newcontext/scenario.md` and the original multi-storefront info sheet. The original context and notebooks are preserved as references.
 
-## 1. Purpose and client scenario — drafted
+## Deliverable
 
-GameAudit is a prototype consultancy tool for independent PC game studios. A studio supplies its concept, features and proposed price before release. The assessment should identify comparable historical products, describe price positioning, and estimate reception using evidence from historical games. These outputs support a discussion about positioning; they do not establish future sales or an optimal price.
+One Steam-only assessment of Project Atlas:
 
-Project Atlas is our walkthrough: a small studio planning a PC co-op survival/crafting game at $29.99, six months before launch. Its features include procedural worlds, base building, single-player and controller support. All numerical assessment examples in the scenario are illustrative.
+1. Find five comparable games with TF-IDF description/genre/category similarity.
+2. Show their observed USD price median and quartiles.
+3. Estimate a historical reception category using logistic regression and one small MLP.
 
-## 2. Pieces we have
+Reuse the existing linear regression, MLP and random forest pricing study as the main course comparison. The website's price panel uses comparable statistics, not a new pre-launch price predictor.
 
-Data restoration update: the exact raw snapshots are now present locally, and the notebook's transformation/export steps reproduced 5,000 combined rows, 3,461 pricing rows and 1,777 reliable reception records. Restoring and reproducing these exports is now complete. Models have not been rerun. See `data/README.md` for provenance and commands.
+## What is finished
 
-| Piece | Evidence | Status and interpretation |
+- Raw source snapshots and provenance restored; compressed sources and CSVs committed.
+- Preparation reproduced: 5,000 combined games, 3,461 pricing rows, 1,777 games with at least 10 lifetime reviews.
+- Existing pricing code and saved results; 34-feature construction verified. Training results have not been rerun in this refactor.
+- Single-page website, Atlas walkthrough, JSON inspection and Markdown diagram.
+- GitHub Pages enabled and deployed. Current website results are sample data.
+
+## Remaining work
+
+| Order | Task | Minimum completion evidence |
 | --- | --- | --- |
-| Product concept | `newcontext/scenario.md` | Overall direction; additional datasets and five networks are proposals, not implemented requirements. |
-| Project framing | `newcontext/Project Info Sheet - Group 4.pdf` | GameAudit consultancy, reception, pricing and comparable products. |
-| Data preparation | `notebooks/01_data_exploration.ipynb` | Supplied code and saved outputs: 5,000 game records, price handling, review aggregation, genre/category preparation and CSV exports. |
-| Reception target foundation | Exploration notebook | Recommendation rate and a minimum of 10 lifetime reviews already introduced. Final class boundaries and sensitivity analysis remain open. |
-| Pricing experiments | `notebooks/02_pricing_regression_models.ipynb` | Linear regression, MLP and random forest implementations with saved evaluation outputs. |
-| Report reference | `newcontext/MainReport.pdf` | Useful organization and explanatory tone; a different project/course, not our rubric. |
-| Client interface | `website/` | Plain static form and assessment skeleton. No trained model is connected. |
+| 1 | Finalize the existing pricing comparison | Same evaluation membership for all three regressors; learned transforms fitted on training only; saved MAE/RMSE and predictions |
+| 2 | Fix the preprocessing experiment | Random forest only; same games, USD target and held-out AppIDs for minimally prepared vs engineered features |
+| 3 | Implement comparables | TF-IDF + cosine similarity; real AppIDs; five matches where coverage supports them; manual relevance review for Atlas and two contrasting concepts |
+| 4 | Implement reception | Majority baseline, logistic regression, small MLP; fixed stratified split; macro-F1, recall and confusion matrix |
+| 5 | Export Atlas results | Offline export with source-backed matches, compatible observed prices and actual reception output |
+| 6 | GenAI comparison | Preserve original notebook; separate optimized notebook; explain changes and compare correctness/runtime on the same data/splits |
+| 7 | Verify notebook delivery | Fresh Colab execution, dataset access, dependencies and explanatory comments |
+| 8 | Finalize submission | Report at most three pages and slide deck; detailed report planning deferred |
 
-### Existing pricing evidence
+The current raw/processed regression comparison changes both population and feature set. Preserve its saved results as exploratory evidence; do not present the difference as a controlled preprocessing improvement. Essential preparation (valid target, consistent currency and eligibility, numeric encoding) stays in both conditions. Test optional feature engineering on the same rows and split.
 
-These are saved notebook outputs, not independently reproduced results:
+## Small, fixed method choices
 
-| Model | MAE (USD) | RMSE (USD) | R-squared |
-| --- | ---: | ---: | ---: |
-| Linear regression | 4.618 | 7.103 | 0.285 |
-| MLP | 4.207 | 6.777 | 0.349 |
-| Random forest | 4.167 | 6.688 | 0.366 |
+**Reception:** Strong = at least 80% positive; Other = below 80%, for released games with at least 10 reviews. The current combined CSV has 988 Strong and 789 Other records under these rules. These are project labels, not official Steam rating categories. No target for missing/too-few reviews. Predictor inputs are genre/category indicators only; no price, reviews, playtime, helpful votes or developer-history features. Use fixed modest settings rather than a large parameter search.
 
-The cleaned experiment reports 3,461 games. It predicts current `final_price` and includes post-release engagement, so it is currently a retrospective pricing experiment. It does not yet validate pre-launch price recommendations. The raw/cleaned comparison changes the evaluated population and feature set; its improvement cannot be attributed solely to preprocessing.
+**Retrieval:** concatenate clean description, genres and supported category text; TF-IDF and cosine similarity; top five released matches, excluding the query AppID when querying a historical game. No embedding models, additional neural network or learned ranking. Proposed price never selects matches.
 
-## 3. Where the pieces fit
+**Pricing:** keep the existing retrospective experiment. It predicts observed `final_price` with post-release engagement and cannot be presented as a pre-launch estimate. Client price positioning uses median/quartiles of comparable observed USD prices instead. Match free/paid status; do not call observed base prices launch prices.
 
-| Client-facing output | Existing foundation | Next piece | Evidence needed before presenting results |
-| --- | --- | --- | --- |
-| Comparable historical games | Genres/categories; descriptions in raw source | Build and evaluate retrieval | Real matched titles, matching reasons, query examples and a relevance review |
-| Price positioning | Pricing experiments | Comparable price distribution; distinguish current from launch prices | Cohort size, price date/currency, quartiles and proposed-price position |
-| Reception category | Aggregated reviews | Define labels and train classifiers | Class counts, common split, macro-F1, per-class recall and confusion matrix |
-| Market context | Comparable cohort concept | Summarize observed cohort characteristics | Explicit measures and denominators; no unsupported risk score |
-| Commercial performance | Scenario proposal only | Obtain a defensible ownership/revenue target if this scope is retained | Data provenance, estimation limits and defined observation window |
+**Website:** one `index.html`, one assessment walkthrough, offline results. Keep the form and navigation; no backend, accounts, database, uploads, live inference or additional pages. Unsupported feature names can remain description cues rather than pretend structured fields.
 
-Reception is player satisfaction, not commercial performance. Ownership bands, revenue ranges, market-risk classification and lifecycle forecasts remain future work unless their data and targets are established. Similarity scores are not success probabilities. Existing dataset embeddings must be checked for availability in the actual downloaded release; they are not present locally.
+## Why no additional advanced classifier?
 
-## 4. Work to do, in order
+The supplied guideline's rule 5(a) lists random forest as an advanced regression option, alongside required linear and MLP baselines. Rule 5(d) permits the comparison requirement to be covered by one step of a multi-step project. We choose pricing as that step. Reception is a smaller supporting comparison, so another advanced architecture is outside this plan. See [guideline scope mapping](course-requirements.md).
 
-1. Completed: restore the exact raw snapshots and reproduce exports, with source/checksum and processing manifests. Remaining data work is the task-specific cohort audit below.
-2. Define the eligible game cohort and what counts as indie. Audit duplicates and missingness. Keep separate eligibility rules for pricing, reception and retrieval rather than removing games from every task because one target is missing.
-3. Define reception labels, minimum review count and prediction timing. Keep label-defining review statistics out of inputs. Pre-launch predictors must be available before launch; current snapshots do not prove historical feature availability.
-4. Save train/validation/test membership and fit encoders, imputers and feature selection on training data. Select models with validation evidence, then report held-out metrics and errors.
-5. Build comparable-game retrieval, starting with a transparent metadata/text baseline. Consider semantic embeddings after verifying access. Assess relevance independently of reception prediction.
-6. Connect comparable prices and reception outputs to the assessment. Revisit pricing features for pre-launch use; preserve the existing retrospective results with their limitations.
-7. Perform a documented GenAI optimization pass, preserving the original code. Record change, reason, correctness check, measured runtime where relevant, and any model-metric change under the same evaluation conditions.
-8. Fill the report and slides with verified results and a complete Project Atlas walkthrough.
+## Explicitly outside scope
 
-SteamDB access constraints must be respected; see https://steamdb.info/faq/. Dataset source: https://github.com/vintagedon/steam-dataset-2025. No additional proposed scenario datasets have been integrated.
+Revenue forecasting, owner tiers, risk classification, lifecycle networks, cross-store integration, extra datasets, embeddings, a pre-launch regression rewrite and live model serving. They are not required backlog items.
 
-## 5. Report assembly outline
-
-| Section | Material available now | Still needed |
-| --- | --- | --- |
-| Background and scope | Purpose and Project Atlas narrative above | Confirm final course requirements |
-| Data and preparation | Exploration notebook methodology | Reproduction, provenance and cohort audit |
-| Pricing | Model descriptions and saved comparison above | Correct prediction framing and controlled evaluation |
-| Reception | Review aggregation rationale | Labels, model explanations and evaluated results |
-| Comparable games | Intended input/output and matching purpose | Implementation, examples and relevance evaluation |
-| Evaluation and interpretation | Known limitations | Shared evaluation artifacts and error analysis |
-| GenAI optimization | Comparison plan | Original/optimized code and measured evidence |
-| Project value and conclusion | Client workflow | Findings supported by completed experiments |
-| References | Source links and supplied notebooks | Full citations and actual access/snapshot dates |
-
-Suggested deck sequence: client problem; Project Atlas intake; data and preparation; comparable games; pricing; reception; evaluation and limitations; GenAI changes; client assessment; next steps. Fill result slides only when evidence exists.
-
-## 6. Lightweight website boundary
-
-The website is a single `website/index.html` with inline styling, script and fixture data. A prefilled Project Atlas form leads to five assessment sections: overview, comparable games, pricing, reception and recommendations. Match details and price positioning are interactive; model results remain supplied fictional data. Custom inputs are labelled accordingly. JSON is available under the report for inspection. The diagram belongs in `docs/system-flow.md`. See `website/README.md` for the walkthrough and GitHub Pages setup.
-
-The complete scenario, feasibility assessment, demo script and acceptance checks are in [Project Atlas test scenario](project-atlas-scenario.md).
+The original 13-page sample report is a reference only. Current report ceiling: three pages. No detailed report refactor is included here.

@@ -45,3 +45,6 @@ lightning_logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Locally supplied course material
+newcontext/ProjectGuideLine_4AI3-1.pdf

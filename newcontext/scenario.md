@@ -1,3 +1,5 @@
+> Original brainstorming reference. The active, reduced scope is in [the current project plan](../docs/project-progress.md). Extra datasets, embeddings, five networks and commercial forecasting below are not implementation requirements.
+
 The scenario
 Imagine a small independent studio approaches your fictional consultancy six months before launch.
 
