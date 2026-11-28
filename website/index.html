@@ -1,19 +1,15 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GameAudit</title>
-  <style>
-    body { margin: 0; background: #141b19; color: #e8ecdf; font: 1.1rem/1.6 system-ui, sans-serif; }
-    main { max-width: 38rem; margin: 16vh auto; padding: 0 1.5rem; }
-    h1 { color: #cfdf88; margin-bottom: .4rem; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>GameAudit</h1>
-    <p>The Project Atlas Steam market assessment is in development.</p>
-  </main>
-</body>
-</html>
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameAudit | Steam concept assessment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141b19;color:#e8ecdf;font:1rem/1.55 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:3rem 1.2rem}h1,h2,a{color:#cfdf88}h1{font-size:2.6rem;margin:0}form,section{border-top:1px solid #486051;padding:1rem 0}label,summary{display:block;font-weight:600;margin:.6rem 0}summary{cursor:pointer}textarea,input[type=number]{width:100%;font:inherit;color:inherit;background:#202c26;border:1px solid #718475;padding:.7rem;border-radius:.3rem}textarea{min-height:6rem}fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.2rem}fieldset label{font-weight:400;margin:0}button{font:inherit;font-weight:650;background:#cfdf88;color:#172019;border:0;border-radius:.3rem;padding:.6rem 1.2rem;margin-top:1rem}button:disabled{opacity:.6}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.55rem .2rem;border-bottom:1px solid #486051}p{max-width:65ch}
+</style></head><body><main><h1>GameAudit</h1><p>Compare a game concept with released Steam games and estimate its historical player-reception category. Start with Project Atlas or edit its profile.</p>
+<form id="concept"><label for="description">Game description</label><textarea id="description" required></textarea>
+<details><summary>Genres</summary><fieldset id="genres" aria-label="Genres"></fieldset></details>
+<details><summary>Steam categories and features</summary><fieldset id="categories" aria-label="Steam categories"></fieldset></details>
+<label for="price">Proposed price (USD)</label><input id="price" type="number" min="0" step=".01" required>
+<button id="run" disabled>Assess concept</button></form><p id="status" role="status">Loading the trained model and Steam catalog…</p>
+<section id="results" hidden><h2>Comparable games</h2><table><thead><tr><th>Game</th><th>Similarity</th><th>Base price</th></tr></thead><tbody id="matches"></tbody></table><p id="pricing"></p>
+<h2>Predicted reception</h2><p id="prediction"></p><p>Logistic regression uses the selected genres and Steam categories. Strong means at least 80% positive reviews among historical games with ten or more reviews. The model scored 0.53 macro-F1 on the notebook’s held-out set.</p></section>
+<p>Source: Steam Dataset 2025, August–September snapshot. Prices are observed USD base prices. Your inputs are processed in this browser.</p></main>
+<script src="assessment.js"></script><script src="app.js"></script></body></html>
