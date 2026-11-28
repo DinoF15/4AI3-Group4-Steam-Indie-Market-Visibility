@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 const element = id => document.getElementById(id);
 const money = value => value.toLocaleString("en-US", {style: "currency", currency: "USD"});
@@ -6,7 +6,7 @@ const selected = id => Array.from(element(id).querySelectorAll("input:checked"),
 const sectionButtons = [...element("sections").querySelectorAll("button")];
 const features = new Map([
   ["Single-player", ["Single-player"]],
-  ["Online co-op", ["Online Co-op", "Co-op", "Multi-player"]],
+  ["Online co-op", ["Multi-player", "Co-op", "Online Co-op"]],
   ["Procedural worlds", []],
   ["Base building", []],
   ["Controller support", ["Full controller support"]],
@@ -23,6 +23,7 @@ function showSection(index, moveFocus = false) {
     if (i === index) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
   });
+  element("previous").disabled = index === 0;
   const next = sectionButtons[index + 1];
   element("next").hidden = !next;
   if (next) element("next").textContent = "Next: " + next.textContent;
@@ -79,15 +80,50 @@ function updatePrice() {
   output.textContent = money(price) + " is " + position + " the middle half of comparable prices.";
 }
 
-function render(assessment) {
+function render(assessment, reviews) {
   const {matches, strong} = assessment;
   const rows = element("matches");
+  const detail = element("match-detail");
   rows.replaceChildren();
+  detail.hidden = true;
+  const reviewText = ([positive, total]) =>
+    total ? (100 * positive / total).toFixed(0) + "% of " + total.toLocaleString() : "Unavailable";
   for (const game of matches) {
-    chartRow(rows, game.name, game.similarity,
-      game.similarity.toFixed(3) + " similarity · " + (game.price === null ? "Price unavailable" : money(game.price)),
-      "https://store.steampowered.com/app/" + game.appid + "/");
+    const review = reviews[game.appid] || [0, 0];
+    const row = rows.insertRow();
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "match-name";
+    button.textContent = game.name;
+    button.setAttribute("aria-controls", "match-detail");
+    button.addEventListener("click", () => {
+      const heading = document.createElement("h3");
+      heading.textContent = game.name;
+      const summary = document.createElement("p");
+      summary.textContent = "Similarity " + game.similarity.toFixed(3) +
+        " ? Positive reviews: " + reviewText(review);
+      const link = document.createElement("a");
+      link.href = "https://store.steampowered.com/app/" + game.appid + "/";
+      link.textContent = "View on Steam";
+      detail.replaceChildren(heading, summary, link);
+      detail.hidden = false;
+    });
+    row.insertCell().append(button);
+    const similarity = row.insertCell();
+    const meter = document.createElement("meter");
+    meter.value = game.similarity;
+    meter.setAttribute("aria-label", game.name + " similarity");
+    similarity.append(game.similarity.toFixed(3), meter);
+    row.insertCell().textContent = game.price === null ? "Unavailable" : money(game.price);
+    row.insertCell().textContent = reviewText(review);
   }
+  const historical = matches.map(game => reviews[game.appid]).filter(review => review && review[1] >= 10)
+    .map(([positive, total]) => positive / total).sort((a, b) => a - b);
+  const middle = (historical.length - 1) / 2;
+  const median = historical.length ? (historical[Math.floor(middle)] + historical[Math.ceil(middle)]) / 2 : 0;
+  element("review-summary").textContent = historical.length
+    ? (100 * median).toFixed(0) + "% median positive across " + historical.length + " matched games."
+    : "No matched games meet the review threshold.";
   element("no-matches").hidden = matches.length > 0;
   prices = matches.map(game => game.price).filter(price => price !== null).sort((a, b) => a - b);
   element("match-count").textContent = matches.length;
@@ -99,6 +135,18 @@ function render(assessment) {
   element("try-price").value = element("price").value;
   element("try-price").disabled = prices.length === 0;
   updatePrice();
+  const presets = prices.length ? [...new Set([.25, .5, .75].map(q => quantile(q).toFixed(2)))] : [];
+  element("price-presets").replaceChildren(...presets.map(price => {
+    const button = document.createElement("button");
+    button.className = "quiet";
+    button.type = "button";
+    button.textContent = money(Number(price));
+    button.addEventListener("click", () => {
+      element("try-price").value = price;
+      updatePrice();
+    });
+    return button;
+  }));
 
   const category = strong > .5 ? "Strong" : "Other";
   element("reception-label").textContent = category;
@@ -125,6 +173,7 @@ async function start() {
   if (!response.ok) throw new Error("Model download failed");
   const model = await response.json();
   const assess = createAssessment(model);
+  const reviews = await fetch("reviews.json").then(response => response.ok ? response.json() : {}).catch(() => ({}));
   const form = element("concept");
   const primaryCategories = new Set(["Single-player", "Online Co-op", "Full controller support"]);
   function addChoices(group, values) {
@@ -160,10 +209,12 @@ async function start() {
       const group = input.closest(".choices").id;
       input.checked = loadAtlas && (group === "features"
         ? ["Single-player", "Online co-op", "Procedural worlds", "Base building"].includes(input.value)
-        : model.atlas[group].includes(input.value) && !features.get("Online co-op").slice(1).includes(input.value));
+        : model.atlas[group].includes(input.value) && !features.get("Online co-op").includes(input.value));
     });
     if (loadAtlas) {
       element("project").value = "Project Atlas";
+      element("studio").value = "Northline Games";
+      element("niche").value = "Co-op survival / crafting";
       element("description").value = model.atlas.description;
       element("price").value = model.atlas.price;
       element("months").value = 6;
@@ -180,6 +231,7 @@ async function start() {
   element("release").addEventListener("change", updateTiming);
   element("try-price").addEventListener("input", updatePrice);
   sectionButtons.forEach((button, index) => button.addEventListener("click", () => showSection(index)));
+  element("previous").addEventListener("click", () => showSection(activeSection - 1, true));
   element("next").addEventListener("click", () => showSection(activeSection + 1, true));
   element("edit").addEventListener("click", () => {
     element("results").hidden = true;
@@ -198,14 +250,14 @@ async function start() {
     const cues = [];
     if (chosenFeatures.includes("Procedural worlds") && !/procedur/i.test(decoder.value)) cues.push("procedural worlds");
     if (chosenFeatures.includes("Base building") && !/build[^.]*base|base building/i.test(decoder.value)) cues.push("base building");
-    render(assess([decoder.value, ...cues].join(" "), modelGenres, categories));
+    render(assess([decoder.value, ...cues].join(" "), modelGenres, categories), reviews);
     element("report-title").textContent = element("project").value.trim() || "Project assessment";
     const months = element("months").value;
     const timing = !element("months").disabled && months !== "" ? months + " months until launch" : "";
-    element("report-meta").textContent = ["studio", "platform", "experience", "release"]
-      .map(id => element(id).value.trim()).concat(timing).filter(Boolean).join(" · ");
+    element("report-meta").textContent = ["studio", "niche", "platform", "experience", "release"]
+      .map(id => element(id).value.trim()).concat(timing).filter(Boolean).join(" Â· ");
     element("brief").textContent = element("description").value;
-    element("profile").textContent = [...genres, ...chosenFeatures, ...selected("categories")].join(" · ");
+    element("profile").textContent = [...genres, ...chosenFeatures, ...selected("categories")].join(" Â· ");
     element("intake").hidden = true;
     element("results").hidden = false;
     showSection(0);

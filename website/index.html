@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,19 +9,20 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-<header class="masthead"><strong>GameAudit</strong><span>Steam market assessment</span></header>
+<header><div class="brand">game<span>audit</span>_</div><div class="header-meta mono">4AI3 / GROUP 04<br>STEAM MARKET ASSESSMENT</div></header>
 <main>
   <div id="intake">
     <div class="intro">
       <h1>Find your place on Steam.</h1>
       <p>Describe your game to find comparable titles, explore a price, and see how the reception model reads your genre and features.</p>
     </div>
-    <form id="concept">
+    <div class="intake-grid"><form class="panel" id="concept">
       <div class="section-heading"><h2>Project details</h2><button type="button" class="quiet" id="load" disabled>Load Project Atlas</button></div>
       <div class="fields">
         <label>Project name <input id="project" required maxlength="100"></label>
         <label>Studio <small>optional</small><input id="studio" maxlength="100"></label>
-        <label class="wide">Game description <textarea id="description" required maxlength="3000" placeholder="What do players do, and what makes your game different?"></textarea></label>
+        <label class="wide">Description <textarea id="description" required maxlength="3000" placeholder="What do players do, and what makes your game different?"></textarea></label>
+        <label class="wide">Genre or market niche <small>optional</small><input id="niche" maxlength="150" placeholder="e.g. Co-op survival / crafting"></label>
       </div>
       <fieldset><legend>Genres</legend><div id="genres" class="choices"></div></fieldset>
       <fieldset><legend>Game features</legend><div id="features" class="choices"></div></fieldset>
@@ -35,7 +36,7 @@
       </div></fieldset>
       <div class="actions"><button class="primary" id="run" disabled>Generate assessment</button><button class="quiet" id="clear" type="button" disabled>Clear form</button></div>
       <p id="status" role="status">Loading the trained model and Steam catalog…</p>
-    </form>
+    </form><aside class="panel"><div class="section-label">THE WALKTHROUGH</div><h2>Project Atlas</h2><p class="muted small">A four-person studio. A co-op survival game. Six months until launch.</p><ol class="steps"><li><span>01</span><div><strong>Find comparable games</strong><p>See what matches and where it differs.</p></div></li><li><span>02</span><div><strong>Check the price</strong><p>Place $29.99 against the reference set.</p></div></li><li><span>03</span><div><strong>Review reception</strong><p>Separate historical reviews from a predicted category.</p></div></li><li><span>04</span><div><strong>Decide what to test</strong><p>Take away a short list of next steps.</p></div></li></ol></aside></div>
   </div>
   <div id="results" hidden>
     <div class="section-heading intro"><div><h1 id="report-title" tabindex="-1"></h1><p id="report-meta"></p></div><button id="edit" type="button" class="quiet">Edit project</button></div>
@@ -53,7 +54,7 @@
     </section>
     <section id="comparables" hidden>
       <h2>Comparable games</h2><p>Ranked by text similarity using your description, genres, and selected features.</p>
-      <ol id="matches" class="chart"></ol><p id="no-matches" hidden>No Steam games had positive similarity for this profile.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Game</th><th scope="col">Similarity</th><th scope="col">USD base price</th><th scope="col">Positive reviews</th></tr></thead><tbody id="matches"></tbody></table></div><div id="match-detail" class="detail-box" aria-live="polite" hidden></div><p id="no-matches" hidden>No Steam games had positive similarity for this profile.</p>
     </section>
     <section id="pricing" hidden>
       <h2>Where your price sits</h2><p id="price-summary"></p>
@@ -63,15 +64,15 @@
         <p class="legend"><span>■ Middle half of prices</span><span>│ Median</span><span>◆ Your price</span></p>
       </div>
       <label class="price-input">Try another price (USD)<input id="try-price" type="number" min="0" max="10000" step=".01"></label>
-      <p id="price-position" role="status"></p>
+      <div id="price-presets" class="actions"></div><p id="price-position" role="status"></p>
     </section>
     <section id="reception" hidden>
-      <h2>Predicted reception</h2><p id="prediction"></p>
+      <div class="two-col"><div><h2>Comparable reception</h2><p id="review-summary"></p><p class="muted">Based on matched titles with at least ten lifetime reviews in the Steam snapshot.</p></div><div><h2>Predicted reception</h2><p id="prediction"></p>
       <ul id="scores" class="chart"></ul>
-      <p class="muted">The logistic regression model uses selected Steam genres and categories. Strong means at least 80% positive reviews among historical games with ten or more reviews. Held-out macro-F1 was 0.53.</p>
+      <p class="muted">The logistic regression model uses selected Steam genres and categories. Strong means at least 80% positive reviews among historical games with ten or more reviews. Held-out macro-F1 was 0.53.</p></div></div>
     </section>
     <section id="recommendations" hidden><h2>What to look at next</h2><ul id="next-steps"></ul></section>
-    <button id="next" type="button" class="primary"></button>
+    <div class="bottom-nav"><button id="previous" type="button" class="quiet">? Previous</button><button id="next" type="button" class="primary"></button></div>
   </div>
   <footer>Steam Dataset 2025 · August–September snapshot · Assessments run in your browser.</footer>
 </main>
