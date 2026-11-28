@@ -101,7 +101,7 @@ function render(assessment, reviews) {
       heading.textContent = game.name;
       const summary = document.createElement("p");
       summary.textContent = "Similarity " + game.similarity.toFixed(3) +
-        " ? Positive reviews: " + reviewText(review);
+        " · Positive reviews: " + reviewText(review);
       const link = document.createElement("a");
       link.href = "https://store.steampowered.com/app/" + game.appid + "/";
       link.textContent = "View on Steam";
